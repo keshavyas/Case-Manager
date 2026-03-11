@@ -29,32 +29,28 @@ export default function LoginPage() {
   };
 
   const fillDemo = () => {
-    if (role === "lawyer") { setEmail("lawyer@firm.com"); setPassword("lawyer123"); }
-    else                   { setEmail("client@email.com"); setPassword("client123"); }
+    if (role === "lawyer") { setEmail("lawyer@firm.com"); setPassword("l123"); }
+    else                   { setEmail("client@email.com"); setPassword("c123"); }
     setError("");
   };
 
   return (
     <div className="login-bg min-h-screen flex items-stretch">
-      {/* ── Left decorative panel ── */}
       <div className="hidden lg:flex flex-col justify-between w-[42%] p-14 relative overflow-hidden">
-        {/* Large watermark */}
         <div className="absolute -right-8 top-1/2 -translate-y-1/2 text-[22rem] leading-none font-display text-white opacity-[0.025] select-none pointer-events-none">
-          §
+          
         </div>
 
-        {/* Top wordmark */}
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl border border-gold/30 bg-gold/10 flex items-center justify-center">
             <Scale className="w-5 h-5 text-gold-light" />
           </div>
           <div>
-            <div className="text-white font-display text-xl font-semibold tracking-wide">LexCase</div>
+            <div className="text-white font-display text-xl font-semibold tracking-wide">DemoCase</div>
             <div className="text-white/30 text-[10px] uppercase tracking-[0.2em] mt-0.5">Legal Management</div>
           </div>
         </div>
 
-        {/* Middle tagline */}
         <div>
           <div className="w-8 h-px bg-gold mb-6 opacity-60" />
           <h1 className="text-4xl font-display font-semibold text-white leading-tight mb-4">
@@ -64,14 +60,9 @@ export default function LoginPage() {
             A unified platform for advocates and their clients — track cases, manage documents, and communicate with clarity.
           </p>
         </div>
-
-        {/* Bottom meta */}
-        <div className="text-white/20 text-xs font-mono">
-          © 2024 LexCase. Attorney–Client Privileged.
-        </div>
+        <div className="text-white/20 text-xs font-mono">  </div>
       </div>
 
-      {/* ── Right login panel ── */}
       <div className="flex-1 flex items-center justify-center p-6 lg:p-14">
         <div className="w-full max-w-sm">
           {/* Mobile logo */}
