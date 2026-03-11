@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AppProvider, useApp } from "./context/AppContext";
+import { AppProvider, useApp } from "./components/context/appcontext";
 import LoginPage       from "./components/auth/LoginPage";
 import Sidebar         from "./components/layout/Sidebar";
 import Navbar          from "./components/layout/Navbar";
