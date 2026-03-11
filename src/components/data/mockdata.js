@@ -1,7 +1,7 @@
 export const USERS = [
   {
     id: "l1",
-    name: "Adv. Rajesh Sharma",
+    name: "Adv.Demo",
     email: "lawyer@firm.com",
     password: "lawyer123",
     role: "lawyer",
@@ -12,7 +12,7 @@ export const USERS = [
   },
   {
     id: "c1",
-    name: "Priya Mehta",
+    name: "Demo-User",
     email: "client@email.com",
     password: "client123",
     role: "client",
@@ -25,7 +25,7 @@ export const CASES = [
   {
     id: "CASE-2024-001",
     clientId: "c1",
-    clientName: "Priya Mehta",
+    clientName: "Demo-User",
     title: "Property Dispute – Sector 14 Plot",
     category: "Civil",
     description:
@@ -47,7 +47,7 @@ export const CASES = [
   {
     id: "CASE-2024-002",
     clientId: "c1",
-    clientName: "Priya Mehta",
+    clientName: "Demo-User",
     title: "Consumer Complaint – Defective Electronics",
     category: "Consumer",
     description:
@@ -67,7 +67,7 @@ export const CASES = [
   {
     id: "CASE-2024-003",
     clientId: "c2",
-    clientName: "Arjun Kapoor",
+    clientName: "demo-user2",
     title: "Employment Wrongful Termination",
     category: "Labour",
     description:
@@ -88,7 +88,7 @@ export const CASES = [
   {
     id: "CASE-2023-087",
     clientId: "c3",
-    clientName: "Sunita Rao",
+    clientName: "Demo-User3",
     title: "Cheque Bounce – Section 138 NI Act",
     category: "Criminal",
     description: "Client issued cheque of ₹1.8L which bounced due to insufficient funds.",

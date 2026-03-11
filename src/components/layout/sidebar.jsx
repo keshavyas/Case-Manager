@@ -32,7 +32,7 @@ export default function Sidebar() {
             <Scale className="w-4 h-4 text-gold-light" />
           </div>
           <div>
-            <div className="text-white font-display text-[17px] font-semibold leading-none tracking-wide">LexCase</div>
+            <div className="text-white font-display text-[17px] font-semibold leading-none tracking-wide">Demo-Case</div>
             <div className="text-white/25 text-[9px] uppercase tracking-[0.18em] mt-1">
               {user?.role === "lawyer" ? "Advocate Portal" : "Client Portal"}
             </div>
