@@ -21,7 +21,6 @@ export default function ClientDashboard({ onFileComplaint, onSelectCase, onViewC
 
   return (
     <div className="space-y-7 max-w-[900px]">
-      {/* Greeting */}
       <div className="anim anim-1">
         <h1 className="text-[26px] font-display font-semibold text-foreground">
           Welcome, <span style={{ color: "var(--gold)" }}>{user?.name.split(" ")[0]}</span>
@@ -33,7 +32,6 @@ export default function ClientDashboard({ onFileComplaint, onSelectCase, onViewC
         </p>
       </div>
 
-      {/* CTA banner */}
       <div className="anim anim-2 rounded-xl p-5 border flex items-center gap-5"
         style={{ background: "linear-gradient(135deg, var(--gold-pale) 0%, #FFF9F0 100%)", borderColor: "rgba(201,146,43,0.2)" }}>
         <div className="w-12 h-12 rounded-xl border flex items-center justify-center shrink-0"
@@ -53,7 +51,6 @@ export default function ClientDashboard({ onFileComplaint, onSelectCase, onViewC
         </Button>
       </div>
 
-      {/* Stats */}
       <div className="grid grid-cols-3 gap-4 anim anim-3">
         {/* eslint-disable no-unused-vars */}
         {[
