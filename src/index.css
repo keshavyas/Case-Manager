@@ -41,7 +41,7 @@
 
     --radius: 0.625rem;
 
-    /* Custom tokens */
+    /* custom tokens  */
     --gold:       #C9922B;
     --gold-light: #E8B84B;
     --gold-pale:  #FDF3DC;
@@ -69,12 +69,12 @@
   }
 }
 
-/* ── Scrollbar ────────────────────────── */
+/* Scrollbar */
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: hsl(35 15% 90%); }
 ::-webkit-scrollbar-thumb { background: hsl(35 15% 72%); border-radius: 99px; }
 
-/* ── Login background ─────────────────── */
+/* Login background  */
 .login-bg {
   background:
     radial-gradient(ellipse 70% 60% at 15% 55%, rgba(201,146,43,0.10) 0%, transparent 65%),
@@ -82,7 +82,7 @@
     linear-gradient(160deg, #1C1916 0%, #2B2419 45%, #1A1612 100%);
 }
 
-/* ── Sidebar ──────────────────────────── */
+/*Sidebar*/
 .sidebar {
   background: linear-gradient(180deg, #1C1916 0%, #161310 100%);
   border-right: 1px solid rgba(201,146,43,0.12);
@@ -114,7 +114,7 @@
 }
 .nav-item.active .nav-icon { color: #E8B84B; }
 
-/* ── Status pills ─────────────────────── */
+/*Status pill*/
 .pill {
   display: inline-flex;
   align-items: center;
@@ -131,7 +131,7 @@
 .pill-resolved { background: #F5F3EE; color: #6B5A3C; border: 1px solid #D4C8B0; }
 .pill-closed   { background: #F5F5F4; color: #78716C; border: 1px solid #D6D3D1; }
 
-/* ── Animations ───────────────────────── */
+/*Animations*/
 @keyframes fadeSlideUp {
   from { opacity: 0; transform: translateY(14px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -143,7 +143,7 @@
 .anim-4 { animation-delay: 0.22s; }
 .anim-5 { animation-delay: 0.28s; }
 
-/* ── Card hover lift ──────────────────── */
+/*Card hover lift*/
 .lift {
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
@@ -152,14 +152,14 @@
   box-shadow: 0 8px 28px -4px rgba(28,25,22,0.10);
 }
 
-/* ── Gold divider ─────────────────────── */
+/*Gold divider*/
 .gold-rule {
   height: 1px;
   background: linear-gradient(90deg, transparent 0%, #C9922B 50%, transparent 100%);
   opacity: 0.35;
 }
 
-/* ── Stat card accent bar ─────────────── */
+/*Stat card accent bar*/
 .stat-card::before {
   content: '';
   position: absolute;
@@ -172,9 +172,9 @@
 .stat-red::before    { background: linear-gradient(90deg, #C0432C, #E87060); }
 .stat-stone::before  { background: linear-gradient(90deg, #8C7B68, #B0A090); }
 
-/* ── Timeline dot ─────────────────────── */
+/*Timeline dot*/
 .tl-dot-lawyer { background: #1C1916; border: 2px solid #C9922B; }
 .tl-dot-client { background: #C9922B; border: 2px solid #E8B84B; }
 
-/* ── Form field focus ─────────────────── */
+/*Form field focus */
 .field:focus-within label { color: #C9922B; }
