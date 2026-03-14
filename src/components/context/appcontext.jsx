@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useState } from "react";
-import { CASES } from "../data/mockdata";
+import { CASES, USERS } from "../data/mockdata";
 
 const AppContext = createContext(null);
 
@@ -15,7 +15,7 @@ export function AppProvider({ children }) {
 
   const fileComplaint = (data) => {
      const newCase = {
-      id: `CASE-2024-${String(cases.length + 1).padStart(3, "0")}`,
+      id: `CASE-2026-${String(cases.length + 1).padStart(3, "0")}`,
       clientId:    user.id,
       clientName:  user.name,
       status:      "pending",
