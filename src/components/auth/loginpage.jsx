@@ -29,8 +29,8 @@ export default function LoginPage() {
   };
 
   const fillDemo = () => {
-    if (role === "lawyer") { setEmail("lawyer@firm.com"); setPassword("l123"); }
-    else                   { setEmail("client@email.com"); setPassword("c123"); }
+    if (role === "lawyer") { setEmail("lawyer@firm.com"); setPassword("lawyer123"); }
+    else                   { setEmail("client@email.com"); setPassword("client123"); }
     setError("");
   };
 
