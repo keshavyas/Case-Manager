@@ -1,9 +1,4 @@
-// src/plugins/multipart.js
-// ─────────────────────────────────────────────────────────────────
-// MULTIPART PLUGIN
-// Enables multipart/form-data so routes can receive file uploads.
-// Adds request.file() to route handlers.
-// ─────────────────────────────────────────────────────────────────
+
 'use strict';
 
 var fp               = require('fastify-plugin');

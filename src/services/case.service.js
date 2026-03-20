@@ -1,19 +1,9 @@
-// ─────────────────────────────────────────────────────────────────
-// src/services/case.service.js  ← CASE BUSINESS LOGIC
-//
-// RESPONSIBILITY: All case CRUD operations + stats.
-// Called by cases.routes.js. Talks to Case/User models.
-//
-// RBAC is enforced here (not just in hooks):
-//   • getAllCases  → clients get only WHERE clientId = their id
-//   • getCaseById → clients can't access another client's case
-//   • updateCase  → only lawyers (also enforced in route hook)
-// ─────────────────────────────────────────────────────────────────
+
 import { Op }             from "sequelize";
 import { Case }           from "../models/index.js";
 import { notFound, forbidden } from "../utils/errors.js";
 
-// ── getAllCases ──────────────────────────────────────────────────
+// ── getAllCases 
 export async function getAllCases(currentUser, query = {}) {
   const { status = "all", category, priority, search, page = 1, limit = 20 } = query;
 
@@ -55,7 +45,7 @@ export async function getAllCases(currentUser, query = {}) {
   };
 }
 
-// ── getCaseById ──────────────────────────────────────────────────
+// ── getCaseById
 export async function getCaseById(caseId, currentUser) {
   const found = await Case.findByPk(caseId);
   if (!found) throw notFound(`Case ${caseId} not found`);
@@ -68,7 +58,7 @@ export async function getCaseById(caseId, currentUser) {
   return found;
 }
 
-// ── createCase ──────────────────────────────────────────────────
+// ── createCase
 export async function createCase(data, currentUser) {
   const { title, category, priority = "medium", description, documents = [] } = data;
 
@@ -93,7 +83,7 @@ export async function createCase(data, currentUser) {
   });
 }
 
-// ── updateCase ──────────────────────────────────────────────────
+// ── updateCase
 export async function updateCase(caseId, updates, currentUser) {
   const found = await Case.findByPk(caseId);
   if (!found) throw notFound(`Case ${caseId} not found`);
@@ -125,7 +115,7 @@ export async function updateCase(caseId, updates, currentUser) {
   return found;
 }
 
-// ── getCaseStats ────────────────────────────────────────────────
+// ── getCaseStats 
 export async function getCaseStats() {
   // Count by status using SQL GROUP BY (one query, not five)
   const statusRows = await Case.findAll({

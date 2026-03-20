@@ -1,16 +1,4 @@
-// ─────────────────────────────────────────────────────────────────
-// src/models/User.model.js  ← USER MODEL
-//
-// RESPONSIBILITY: Define the "users" Postgres table structure.
-// Each instance = one row. Columns = fields below.
-//
-// KEY DESIGN DECISIONS:
-//   • UUID primary key      — not sequential int (no ID enumeration attacks)
-//   • defaultScope          — NEVER returns password by default
-//   • "withPassword" scope  — opt-in only for login
-//   • beforeValidate hook   — auto-generates initials from name
-//   • email setter          — always lowercased before save
-// ─────────────────────────────────────────────────────────────────
+
 import { DataTypes, Model } from "sequelize";
 import sequelize from "../config/database.js";
 
@@ -59,7 +47,7 @@ User.init(
       },
     },
 
-    // Default: exclude password from every SELECT query
+    // exclude password from every SELECT query
     defaultScope: {
       attributes: { exclude: ["password"] },
     },
