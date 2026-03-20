@@ -1,9 +1,4 @@
-// src/plugins/cors.js
-// ─────────────────────────────────────────────────────────────────
-// CORS PLUGIN
-// Allows the React frontend (port 5173) to call this API (port 3001).
-// Without this, browsers block cross-origin requests.
-// ─────────────────────────────────────────────────────────────────
+
 'use strict';
 
 var fp         = require('fastify-plugin');
@@ -18,5 +13,5 @@ async function corsPlugin(fastify) {
   });
 }
 
-// fp() makes this plugin's decorations available app-wide (not just scoped)
+
 module.exports = fp(corsPlugin);

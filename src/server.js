@@ -40,7 +40,7 @@ async function start() {
       '\u255A\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u255D',
       '',
     ].join('\n'));
-
+      ;
   } catch (err) {
     console.error('\u274C Server failed to start:', err);
     process.exit(1);
