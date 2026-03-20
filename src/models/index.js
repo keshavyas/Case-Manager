@@ -1,12 +1,21 @@
-import sequelize from "../config/database.js";
-import User      from "./User.model.js";
-import Case      from "./Case.model.js";
+import sequelize from '../config/database.js';
+import User      from './User.model.js';
+import Case      from './Case.model.js';
+import Matter    from './matter.model.js'; 
 
-// One user (as client) can file many cases
-User.hasMany(Case, { foreignKey: "clientId", as: "filedCases" });
+User.hasMany(Case, { foreignKey: 'clientId', as: 'filedCases' });
+Case.belongsTo(User, { foreignKey: 'clientId', as: 'client' });
 
-// Each case belongs to one client (user)
-Case.belongsTo(User, { foreignKey: "clientId", as: "client" });
+Case.hasMany(Matter, {
+  foreignKey: 'caseId',   
+  as:         'matters',  
+  onDelete:   'CASCADE',  
+});
 
-export { sequelize, User, Case };
+Matter.belongsTo(Case, {
+  foreignKey: 'caseId',
+  as:         'case',
+});
+
+export { sequelize, User, Case, Matter };
 export default sequelize;
