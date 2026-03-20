@@ -1,4 +1,4 @@
-// Used by: authenticate hook, auth routes
+
 'use strict';
 
 var fp         = require('fastify-plugin');

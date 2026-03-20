@@ -1,8 +1,4 @@
-// ─────────────────────────────────────────────────────────────────
-// src/services/user.service.js  ← USER BUSINESS LOGIC
-//
-// RESPONSIBILITY: User lookup operations.
-// ─────────────────────────────────────────────────────────────────
+
 import { User }     from "../models/index.js";
 import { notFound } from "../utils/errors.js";
 

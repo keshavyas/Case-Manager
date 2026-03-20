@@ -1,8 +1,4 @@
-// ─────────────────────────────────────────────────────────────────
-// src/schemas/case.schema.js  ← CASE VALIDATION SCHEMAS
-//
-// RESPONSIBILITY: Validate case-related request bodies and query params.
-// ─────────────────────────────────────────────────────────────────
+
 
 export const createCaseBodySchema = {
   type: "object",

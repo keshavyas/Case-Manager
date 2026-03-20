@@ -1,15 +1,3 @@
-// ─────────────────────────────────────────────────────────────────
-// src/services/auth.service.js  ← AUTH BUSINESS LOGIC
-//
-// RESPONSIBILITY: Register and login users.
-// Routes call services. Services call models. Models talk to DB.
-//
-// WHY A SERVICE LAYER?
-//   • Routes handle HTTP (status codes, request parsing)
-//   • Services handle business logic (validate uniqueness, hash pw)
-//   • Models handle data (SQL queries)
-//   • Clean separation = easy to test, easy to change
-// ─────────────────────────────────────────────────────────────────
 import bcrypt     from "bcryptjs";
 import { User }   from "../models/index.js";
 import { conflict, unauthorized } from "../utils/errors.js";
