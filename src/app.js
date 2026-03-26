@@ -29,7 +29,7 @@ export async function buildApp() {
     return reply.send({
       success: true,
       data: {
-        name:      "LexCase API",
+        name:      "DemoCase API",
         version:   "1.0.0",
         health:    "/health",
         endpoints: {

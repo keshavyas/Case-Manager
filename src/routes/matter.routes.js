@@ -15,7 +15,7 @@ import {
 } from '../controllers/matter.controller.js';
 
 export default async function matterRoutes(fastify) {
-it=20
+
   fastify.get('/cases/:caseId/matters', {
     preHandler: [authenticate],
     schema:     { querystring: matterQuerySchema },

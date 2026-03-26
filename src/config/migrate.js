@@ -1,12 +1,10 @@
-
 'use strict';
-
 require('dotenv').config();
 
 var models = require('../models/index');
 var sequelize = models.sequelize;
 
-var command = process.argv[2]; // 'undo' if passed
+var command = process.argv[2]; 
 
 async function migrate() {
   console.log(' Running migrations...');
