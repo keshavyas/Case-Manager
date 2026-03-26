@@ -1,229 +1,305 @@
-import { useState } from "react";
-import { Upload, Send, CheckCircle, X, FileText, Shield } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import {
-  Select, SelectContent, SelectItem,
-  SelectTrigger, SelectValue
-} from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
-import { useApp } from "../context/AppContext";
-
-const CATEGORIES = ["Civil","Criminal","Family","Labour","Consumer","Corporate","Other"];
-const PRIORITIES  = [
-  { value: "low",    label: "Low — No urgency" },
-  { value: "medium", label: "Medium — Moderate urgency" },
-  { value: "high",   label: "High — Urgent attention needed" },
-];
+import { useState, useRef } from 'react';
+import { useApp }           from '../context/appcontext.jsx';
+import { api }              from '../../services/api.js';
 
 export default function FileComplaint({ onSuccess }) {
-  const { fileComplaint } = useApp();
-  const [form, setForm]   = useState({ title: "", category: "Civil", priority: "medium", description: "", documents: [] });
-  const [docInput, setDocInput] = useState("");
-  const [submitted, setSubmitted] = useState(false);
-  const [newCase, setNewCase]   = useState(null);
-  const [loading, setLoading]   = useState(false);
+  const { fileComplaint, loading } = useApp();
 
-  const set = (k, v) => setForm((p) => ({ ...p, [k]: v }));
+  // Form fields
+  const [title,       setTitle]       = useState('');
+  const [category,    setCategory]    = useState('civil');
+  const [priority,    setPriority]    = useState('medium');
+  const [description, setDescription] = useState('');
 
-  const addDoc = () => {
-    if (!docInput.trim()) return;
-    set("documents", [...form.documents, docInput.trim()]);
-    setDocInput("");
-  };
+  // Files selected for upload
+  const [selectedFiles, setSelectedFiles] = useState([]); // array of File objects
+  const [uploadProgress, setUploadProgress] = useState(''); // upload status message
 
-  const handleSubmit = (e) => {
+  const [error,   setError]   = useState('');
+  const [success, setSuccess] = useState(null);
+  const fileInputRef = useRef(null);
+
+  // Handle file selection
+  function handleFileSelect(e) {
+    const files = Array.from(e.target.files);
+    const validFiles = files.filter(f => f.size <= 10 * 1024 * 1024); // 10MB limit
+    const tooLarge   = files.filter(f => f.size  > 10 * 1024 * 1024);
+
+    if (tooLarge.length > 0) {
+      setError(`${tooLarge.map(f => f.name).join(', ')} exceed 10MB limit and were skipped`);
+    }
+
+    setSelectedFiles(prev => {
+      // Avoid duplicate filenames
+      const existing = new Set(prev.map(f => f.name));
+      return [...prev, ...validFiles.filter(f => !existing.has(f.name))];
+    });
+
+    // Reset input so same file can be selected again
+    e.target.value = '';
+  }
+
+  function removeFile(name) {
+    setSelectedFiles(prev => prev.filter(f => f.name !== name));
+  }
+
+  async function handleSubmit(e) {
     e.preventDefault();
-    if (!form.title || !form.description) return;
-    setLoading(true);
-    setTimeout(() => {
-      setNewCase(fileComplaint(form));
-      setSubmitted(true);
-      setLoading(false);
-    }, 900);
-  };
+    setError('');
+    setUploadProgress('');
 
-  /* ── Success screen ── */
-  if (submitted && newCase) {
+    if (description.length < 10) {
+      setError('Description must be at least 10 characters');
+      return;
+    }
+
+    // Step 1: Create the case
+    const result = await fileComplaint({ title, category, priority, description });
+
+    if (!result.success) {
+      setError(result.message);
+      return;
+    }
+
+    const newCase = result.case;
+
+    // Step 2: Upload each selected file to the new case
+    if (selectedFiles.length > 0) {
+      setUploadProgress(`Uploading ${selectedFiles.length} document(s)...`);
+
+      let uploadedCount = 0;
+      for (const file of selectedFiles) {
+        try {
+          await api.uploadDocument(newCase.id, file);
+          uploadedCount++;
+          setUploadProgress(`Uploaded ${uploadedCount} / ${selectedFiles.length}`);
+        } catch (uploadErr) {
+          console.error(`Failed to upload ${file.name}:`, uploadErr.message);
+        }
+      }
+      setUploadProgress('');
+    }
+
+    // Step 3: Show success
+    setSuccess(newCase);
+    setTitle('');
+    setCategory('Civil');
+    setPriority('medium');
+    setDescription('');
+    setSelectedFiles([]);
+  }
+
+  // Success screen 
+  if (success) {
     return (
-      <div className="flex items-center justify-center min-h-[60vh] anim">
-        <Card className="max-w-sm w-full shadow-deep border-stone-200">
-          <CardContent className="p-8 text-center">
-            <div className="w-16 h-16 rounded-full mx-auto mb-5 flex items-center justify-center"
-              style={{ background: "#F0F7EC", border: "2px solid #B4D4A0" }}>
-              <CheckCircle className="w-8 h-8" style={{ color: "#3D6B2C" }} />
-            </div>
-            <h2 className="text-[20px] font-display font-semibold text-foreground mb-2">
-              Complaint Submitted
-            </h2>
-            <p className="text-muted-foreground text-sm mb-5">
-              Your case has been received. A lawyer will review it and get back to you.
-            </p>
+      <div className="p-6 max-w-xl mx-auto">
+        <div className="bg-green-50 border border-green-200 rounded-2xl p-8 text-center">
+          <div className="text-4xl mb-4">✅</div>
+          <h2 className="text-xl font-serif font-medium text-green-800 mb-2">
+            Complaint Filed Successfully
+          </h2>
+          <p className="text-sm text-green-700 mb-4">
+            Your case has been registered. A lawyer will review it shortly.
+          </p>
 
-            <div className="rounded-xl p-4 mb-6 border"
-              style={{ background: "var(--gold-pale)", borderColor: "rgba(201,146,43,0.22)" }}>
-              <div className="text-[10px] text-muted-foreground uppercase tracking-widest mb-1">Case Number</div>
-              <div className="text-[18px] font-mono font-bold" style={{ color: "#7A4F10" }}>{newCase.id}</div>
-              <div className="text-xs text-muted-foreground mt-1">{form.title}</div>
-            </div>
+          <div className="bg-white border border-green-200 rounded-xl px-5 py-4 mb-6 inline-block">
+            <p className="text-xs text-green-600 mb-1">Your Case ID</p>
+            <p className="text-2xl font-mono font-semibold text-green-800">{success.id}</p>
+          </div>
 
-            <div className="flex gap-3">
-              <Button variant="outline"
-                onClick={() => { setSubmitted(false); setForm({ title: "", category: "Civil", priority: "medium", description: "", documents: [] }); }}
-                className="flex-1 h-9 border-stone-200 hover:bg-stone-50 text-sm">
-                File Another
-              </Button>
-              <Button
-                onClick={onSuccess}
-                className="flex-1 h-9 bg-foreground hover:bg-stone-700 text-primary-foreground text-sm font-semibold">
-                View Cases
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+          <p className="text-xs text-green-600 mb-6">
+            Save this ID. You can track your case from "My Cases" in the sidebar.
+          </p>
+
+          <div className="flex gap-3 justify-center">
+            <button
+              onClick={() => onSuccess && onSuccess(success.id)}
+              className="px-5 py-2.5 bg-stone-800 text-white rounded-xl text-sm font-medium hover:bg-stone-700"
+            >
+              View My Case →
+            </button>
+            <button
+              onClick={() => setSuccess(null)}
+              className="px-5 py-2.5 border border-stone-200 rounded-xl text-sm text-stone-600 hover:bg-stone-50"
+            >
+              File Another
+            </button>
+          </div>
+        </div>
       </div>
     );
   }
 
-  /* ── Form ── */
+  //Form 
   return (
-    <div className="max-w-[640px] anim">
-      <div className="mb-6 anim anim-1">
-        <h1 className="text-[24px] font-display font-semibold">File a Complaint</h1>
-        <p className="text-muted-foreground text-sm mt-1">
-          Provide accurate details to help your lawyer understand your situation.
-        </p>
-      </div>
+    <div className="p-6 max-w-2xl">
+      <h1 className="text-2xl font-serif font-medium text-stone-800 mb-6">
+        File a Complaint
+      </h1>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Case details */}
-        <Card className="shadow-card anim anim-2">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-[11px] uppercase tracking-widest text-muted-foreground font-semibold">Case Details</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-1.5">
-              <Label className="text-[12px] font-medium">Case Title <span className="text-red-400">*</span></Label>
-              <Input
-                value={form.title}
-                onChange={(e) => set("title", e.target.value)}
-                placeholder="e.g. Property dispute with neighbour over boundary wall"
-                className="h-9 text-sm border-stone-200 focus-visible:ring-gold/30"
-                required
-              />
-            </div>
+      <form onSubmit={handleSubmit} className="space-y-5">
 
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <Label className="text-[12px] font-medium">Category <span className="text-red-400">*</span></Label>
-                <Select value={form.category} onValueChange={(v) => set("category", v)}>
-                  <SelectTrigger className="h-9 text-sm border-stone-200 focus:ring-gold/30">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {CATEGORIES.map((c) => (
-                      <SelectItem key={c} value={c} className="text-sm">{c}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+        {/* Case Title */}
+        <div>
+          <label className="block text-sm font-medium text-stone-700 mb-1.5">
+            Case Title <span className="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            value={title}
+            onChange={e => setTitle(e.target.value)}
+            required
+            minLength={5}
+            placeholder="Brief title of your legal issue"
+            className="w-full px-4 py-2.5 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-stone-400 bg-white"
+          />
+        </div>
 
-              <div className="space-y-1.5">
-                <Label className="text-[12px] font-medium">Priority</Label>
-                <Select value={form.priority} onValueChange={(v) => set("priority", v)}>
-                  <SelectTrigger className="h-9 text-sm border-stone-200 focus:ring-gold/30">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {PRIORITIES.map((p) => (
-                      <SelectItem key={p.value} value={p.value} className="text-sm">{p.label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
+        {/* Category + Priority */}
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-stone-700 mb-1.5">
+              Category <span className="text-red-500">*</span>
+            </label>
+            <select
+              value={category}
+              onChange={e => setCategory(e.target.value)}
+              className="w-full px-4 py-2.5 border border-stone-200 rounded-xl text-sm focus:outline-none bg-white"
+            >
+              <option value="Civil">Civil</option>
+              <option value="Criminal">Criminal</option>
+              <option value="Family">Family</option>
+              <option value="Consumer">Consumer</option>
+              <option value="Labour">Labour</option>
+              <option value="Corporate">Corporate</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
 
-            <div className="space-y-1.5">
-              <Label className="text-[12px] font-medium">
-                Full Description <span className="text-red-400">*</span>
-              </Label>
-              <Textarea
-                value={form.description}
-                onChange={(e) => set("description", e.target.value)}
-                placeholder="Describe the issue in full detail — include dates, parties involved, prior attempts at resolution, and your desired outcome…"
-                className="resize-none text-sm border-stone-200 focus-visible:ring-gold/30 min-h-[140px]"
-                required
-              />
-            </div>
-          </CardContent>
-        </Card>
+          <div>
+            <label className="block text-sm font-medium text-stone-700 mb-1.5">
+              Priority
+            </label>
+            <select
+              value={priority}
+              onChange={e => setPriority(e.target.value)}
+              className="w-full px-4 py-2.5 border border-stone-200 rounded-xl text-sm focus:outline-none bg-white"
+            >
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+        </div>
 
-        {/* Documents */}
-        <Card className="shadow-card anim anim-3">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-[11px] uppercase tracking-widest text-muted-foreground font-semibold flex items-center gap-2">
-              <FileText className="w-3.5 h-3.5" /> Supporting Documents
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="border-2 border-dashed border-stone-200 rounded-xl p-5 text-center text-muted-foreground hover:border-stone-300 transition-colors">
-              <Upload className="w-7 h-7 mx-auto mb-2 opacity-30" />
-              <p className="text-sm font-medium">Drop files here</p>
-              <p className="text-xs text-muted-foreground mt-1">or type document names below</p>
-            </div>
-
-            <div className="flex gap-2">
-              <Input
-                value={docInput}
-                onChange={(e) => setDocInput(e.target.value)}
-                placeholder="e.g. Sale_Deed.pdf"
-                className="h-9 text-sm border-stone-200 focus-visible:ring-gold/30"
-                onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addDoc())}
-              />
-              <Button type="button" variant="outline" onClick={addDoc}
-                className="h-9 px-4 border-stone-200 hover:bg-stone-50 text-sm shrink-0">
-                Add
-              </Button>
-            </div>
-
-            {form.documents.length > 0 && (
-              <div className="space-y-1.5">
-                {form.documents.map((doc, i) => (
-                  <div key={i} className="flex items-center gap-2.5 px-3 py-2 bg-stone-50 rounded-lg border border-stone-200">
-                    <FileText className="w-3.5 h-3.5 text-stone-400 shrink-0" />
-                    <span className="flex-1 text-[13px] text-foreground">{doc}</span>
-                    <button type="button" onClick={() => set("documents", form.documents.filter((_, j) => j !== i))}
-                      className="text-stone-300 hover:text-red-400 transition-colors">
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Confidentiality note */}
-        <div className="flex items-start gap-3 px-4 py-3.5 rounded-xl border border-stone-200 bg-stone-50/60 anim anim-4">
-          <Shield className="w-4 h-4 text-stone-400 shrink-0 mt-0.5" />
-          <p className="text-[12px] text-muted-foreground leading-relaxed">
-            All information is strictly confidential and protected under attorney–client privilege. Your details will only be shared with your assigned advocate.
+        {/* Description */}
+        <div>
+          <label className="block text-sm font-medium text-stone-700 mb-1.5">
+            Description <span className="text-red-500">*</span>
+          </label>
+          <textarea
+            value={description}
+            onChange={e => setDescription(e.target.value)}
+            required
+            rows={5}
+            placeholder="Describe your legal issue in detail. Include all relevant dates, amounts, and parties involved."
+            className="w-full px-4 py-2.5 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-stone-400 bg-white resize-none"
+          />
+          <p className="text-xs text-stone-400 mt-1">
+            Minimum 10 characters. {description.length} / 5000
           </p>
         </div>
 
+        {/* Document Upload Section */}
+        <div className="border border-stone-200 rounded-xl p-4 bg-stone-50">
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <p className="text-sm font-medium text-stone-700">Supporting Documents</p>
+              <p className="text-xs text-stone-400 mt-0.5">
+                Upload any documents related to your case (optional)
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="px-3 py-1.5 bg-white border border-stone-300 rounded-lg text-xs font-medium text-stone-700 hover:bg-stone-100 transition-colors"
+            >
+              + Add File
+            </button>
+          </div>
+
+          {/* Hidden file input */}
+          <input
+            ref={fileInputRef}
+            type="file"
+            multiple
+            accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+            onChange={handleFileSelect}
+            className="hidden"
+          />
+
+          {/* Selected files list */}
+          {selectedFiles.length > 0 ? (
+            <div className="space-y-2">
+              {selectedFiles.map(file => (
+                <div
+                  key={file.name}
+                  className="flex items-center justify-between bg-white border border-stone-200 rounded-lg px-3 py-2"
+                >
+                  <div className="flex items-center gap-2 flex-1 min-w-0">
+                    <span className="text-base">📄</span>
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium text-stone-700 truncate">{file.name}</p>
+                      <p className="text-xs text-stone-400">
+                        {(file.size / 1024).toFixed(0)} KB
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => removeFile(file.name)}
+                    className="ml-2 text-stone-400 hover:text-red-500 text-lg leading-none"
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div
+              onClick={() => fileInputRef.current?.click()}
+              className="border-2 border-dashed border-stone-200 rounded-lg p-4 text-center cursor-pointer hover:border-stone-400 transition-colors"
+            >
+              <p className="text-xs text-stone-400">
+                Click "Add File" or drag files here
+              </p>
+              <p className="text-xs text-stone-300 mt-0.5">PDF, JPG, PNG, DOC · Max 10MB each</p>
+            </div>
+          )}
+        </div>
+
+        {/* Error */}
+        {error && (
+          <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700">
+            {error}
+          </div>
+        )}
+
+        {/* Upload progress */}
+        {uploadProgress && (
+          <div className="bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 text-sm text-blue-700">
+            {uploadProgress}
+          </div>
+        )}
+
         {/* Submit */}
-        <Button
+        <button
           type="submit"
           disabled={loading}
-          className="w-full h-11 bg-foreground hover:bg-stone-700 text-primary-foreground font-semibold text-sm anim anim-5"
+          className="px-6 py-3 bg-stone-800 text-white rounded-xl text-sm font-medium hover:bg-stone-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
-          {loading
-            ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-            : <><Send className="w-4 h-4 mr-2" /> Submit Complaint</>}
-        </Button>
+          {loading ? 'Submitting...' : 'Submit Complaint'}
+        </button>
       </form>
     </div>
   );
