@@ -1,5 +1,5 @@
-import { Op }       from 'sequelize';
-import { Matter, Case, MATTER_STATUS_TRANSITIONS } from '../models/index.js';
+import {MATTER_STATUS_TRANSITIONS} from '../models/matter.model.js';
+import { Matter, Case } from '../models/index.js';
 import { notFound, forbidden, badRequest }        from '../utils/errors.js';
 
 export async function getAllMatters(caseId, currentUser, query = {}) {
