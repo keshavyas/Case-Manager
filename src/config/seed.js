@@ -18,7 +18,7 @@ async function seed() {
     var lawyerResult = await User.scope('withPassword').findOrCreate({
       where:    { email: 'lawyer@firm.com' },
       defaults: {
-        name:           'Adv. Rajesh Sharma',
+        name:           'Adv. Demo',
         email:          'lawyer@firm.com',
         password:       bcrypt.hashSync('lawyer123', 10),
         role:           'lawyer',
@@ -35,7 +35,7 @@ async function seed() {
     var clientResult = await User.scope('withPassword').findOrCreate({
       where:    { email: 'client@email.com' },
       defaults: {
-        name:     'Priya Mehta',
+        name:     'Demo user',
         email:    'client@email.com',
         password: bcrypt.hashSync('client123', 10),
         role:     'client',
@@ -84,7 +84,7 @@ async function seed() {
         ],
         lawyerNote:  null,
         nextHearing: null,
-      },
+      }
     ];
 
     for (var i = 0; i < casesData.length; i++) {

@@ -1,17 +1,4 @@
-// ─────────────────────────────────────────────────────────────────
-// src/utils/errors.js  ← ERROR CONTRACT UTILITIES
-//
-// RESPONSIBILITY: Define the standard error format used by every
-// single route and handler in the app.
-//
-// CONTRACT — all errors return this shape:
-//   { "success": false, "error": { "code": "...", "message": "...", "status": N } }
-//
-// CONTRACT — all successes return this shape:
-//   { "success": true, "data": { ... } }
-// ─────────────────────────────────────────────────────────────────
 
-// Custom Error class that carries HTTP status code and machine-readable code
 export class AppError extends Error {
   constructor(message, statusCode = 500, code = "INTERNAL_ERROR") {
     super(message);
